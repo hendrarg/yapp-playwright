@@ -256,17 +256,21 @@ mobile and desktop trees. Override with `PW_VIEWPORT=1280x720` or `PW_VIEWPORT=m
 
 ## CI/CD
 
-`.github/workflows/playwright.yml` runs on push to `main`/`master`, on pull requests, on a
-nightly cron (19:00 UTC), and on manual dispatch. Two jobs:
+`.github/workflows/playwright.yml` is **manual-only**: no push/PR trigger and no scheduled
+run (both removed 2026-12-04). Start it from the Actions tab → *Run workflow* and pick the
+suite. Two jobs:
 
 **`static`** — no browser, no credentials, fails in under a minute:
 `npm ci` → `npm run typecheck` → `npx eslint .` → `npm run audit:aut-order`, then
 `audit:tags` and `audit:locators` as advisory steps (see **Known backlog** in `AGENTS.md`).
 
-**`test`** — needs `static`: installs Chromium, then runs `test:smoke` on push/PR,
-`test:regression` on the nightly cron, or the suite picked via `workflow_dispatch`.
+**`test`** — needs `static`: installs Chromium, then runs whatever the `suite` input names
+(`test:smoke` by default, or `test:regression` / `test`).
 Skipped when `YAPP_TEST_ACCESS_TOKEN` is not configured. Uploads the HTML report and
 `test-results/junit.xml` (30-day retention). Ubuntu, headless Chromium, 1 retry.
+
+k6 (`.github/workflows/perf.yml`) is manual-only too: dispatch it with a scenario + profile.
+There is no scheduled perf run.
 
 **Locally**, `.githooks/pre-commit` runs the same blocking checks. Enable it once per
 clone with `git config core.hooksPath .githooks`; bypass with `SKIP_HOOKS=1`.

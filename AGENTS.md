@@ -208,13 +208,17 @@ feature tag, role tag, and priority tag.
 
 ## CI
 
-GitHub Actions workflow: `.github/workflows/playwright.yml`. The static checks run before the
-browser test job; tag and locator audits remain advisory while the backlog below exists.
+Both workflows are **manual-only** — no cron, no push/PR trigger (removed 2026-12-04 on
+request; this is a single-person repo). Run them from the Actions tab's *Run workflow* button.
+
+GitHub Actions workflow: `.github/workflows/playwright.yml` — dispatch it and pick `suite`
+(`test:smoke`, `test:regression`, or `test`). The static checks run before the browser test job;
+tag and locator audits remain advisory while the backlog below exists.
 See `.agents/rules/ci.md` for CI environment, secrets, and validation details.
 
-k6 runs in its own workflow, `.github/workflows/perf.yml`: manual dispatch (scenario + profile)
-and a weekly read-only smoke. It never runs on push/PR. Compare results against
-`perf/baseline.md`; an expired token secret fails the run up front (refresh it per `ci.md`).
+k6 runs in its own workflow, `.github/workflows/perf.yml`: manual dispatch with scenario + profile
+only. Compare results against `perf/baseline.md`; an expired token secret fails the run up front
+(refresh it per `ci.md`).
 
 The local gate is `.githooks/pre-commit`; enable it with
 `git config core.hooksPath .githooks`. Do not bypass it unless explicitly necessary.

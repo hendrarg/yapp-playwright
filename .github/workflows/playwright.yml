@@ -1,9 +1,5 @@
 name: Playwright Tests
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
     inputs:
       suite:
@@ -11,10 +7,6 @@ on:
         type: choice
         default: test:smoke
         options: [ test:smoke, test:regression, test ]
-  schedule:
-    # Nightly regression at 19:00 UTC (02:00 WIB) — the smoke run on every push is
-    # not broad enough to catch environment drift in the rest of the suite.
-    - cron: '0 19 * * *'
 
 jobs:
   # Everything that needs neither a browser nor credentials, so a bad PR fails in
@@ -83,13 +75,11 @@ jobs:
       run: npx playwright install --with-deps chromium
     - name: Resolve suite
       id: suite
-      # Nightly runs the full regression tag; push/PR stays on smoke; a manual
-      # dispatch runs whatever the operator picked.
+      # Manual run only (no push/PR/schedule trigger): the operator picks the npm script,
+      # falling back to smoke if the input is empty.
       run: |
         if [ -n "${{ inputs.suite }}" ]; then
           echo "script=${{ inputs.suite }}" >> "$GITHUB_OUTPUT"
-        elif [ "${{ github.event_name }}" = "schedule" ]; then
-          echo "script=test:regression" >> "$GITHUB_OUTPUT"
         else
           echo "script=test:smoke" >> "$GITHUB_OUTPUT"
         fi

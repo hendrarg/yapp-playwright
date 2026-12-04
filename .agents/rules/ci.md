@@ -5,8 +5,13 @@
 - GitHub Actions workflow lives at `.github/workflows/playwright.yml`, split into a
   credential-free `static` job (typecheck, eslint, AUT order, advisory audits) and a
   `test` job that needs it. Keep cheap checks in `static` so failures surface fast.
-- `test` picks its suite by trigger: `test:smoke` on push/PR, `test:regression` on the
-  nightly cron, or the `workflow_dispatch` input. Do not hardcode a suite.
+- `test` runs only from `workflow_dispatch`, and its suite comes from the `suite` input
+  (default `test:smoke`). Do not hardcode a suite.
+- **Nothing runs automatically.** The nightly cron (removed 2026-12-04), the push/PR
+  triggers on `playwright.yml`, and k6's weekly smoke (removed the same day) were all
+  deleted on request: this is a single-person repo and every run is manual. Both workflows
+  are dispatch-only. Do not reintroduce a `schedule:`, `push:` or `pull_request:` trigger
+  without an explicit request.
 - `audit:tags` and `audit:locators` are deliberately `continue-on-error` while the
   backlog in `AGENTS.md` → **Known backlog** stands. Removing that flag is only correct
   once the audit reports zero findings.
